@@ -1,0 +1,9 @@
+[submodule "src/libcanard"]
+	path = src/libcanard
+	url = https://github.com/DroneCAN/libcanard
+[submodule "src/DSDL"]
+	path = src/DSDL
+	url = https://github.com/DroneCAN/DSDL
+[submodule "src/dronecan_dsdlc"]
+	path = src/dronecan_dsdlc
+	url = https://github.com/DroneCAN/dronecan_dsdlc

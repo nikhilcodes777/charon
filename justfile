@@ -57,6 +57,10 @@ run-docker: setupvcan ensure-image
       -e HOME_LOC={{lat}},{{lon}},{{alt}},0 \
       -v {{volume}}:/home/ardupilot/sitl-run {{image}}
 
+# Run the Waveshare USB-CAN-A bridge to vcan0
+bridge port="/dev/ttyUSB0": setupvcan
+    uv run --with pyserial python3 waveshare_bridge.py --serial-port {{port}} --can-iface {{iface}}
+
 # Run the mock DroneCAN GPS
 run: setupvcan
     uv run --python 3.12 --with dronecan main.py --iface {{iface}} --lat {{lat}} --lon {{lon}} --alt {{alt}} --mode {{mode}}

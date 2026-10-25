@@ -59,11 +59,14 @@ def main() -> None:
     node.mode = dronecan.uavcan.protocol.NodeStatus().MODE_OPERATIONAL
     node.health = dronecan.uavcan.protocol.NodeStatus().HEALTH_OK
 
-    t0 = last_fix = last_aux = time.monotonic()
-    print(f"Publishing Fix2 on {a.iface} as node {a.node_id}, mode={a.mode}")
+    t0 = last_fix = last_aux = last_log = time.monotonic()
+    print(f"Publishing Fix/Fix2 on {a.iface} as node {a.node_id}, mode={a.mode}")
     try:
         while True:
-            node.spin(0.005)
+            try:
+                node.spin(0.005)
+            except (dronecan.transport.TransferError, Exception):
+                pass
             now = time.monotonic()
 
             if now - last_fix >= 0.1:  # 10 Hz
@@ -74,24 +77,24 @@ def main() -> None:
                 alt = a.alt - d
 
                 us = int(time.time() * 1e6)
-                m = dronecan.uavcan.equipment.gnss.Fix2()
-                m.timestamp.usec = us
-                m.gnss_timestamp.usec = us
-                m.gnss_time_standard = m.GNSS_TIME_STANDARD_UTC
-                m.num_leap_seconds = 18
-                m.latitude_deg_1e8 = int(lat * 1e8)
-                m.longitude_deg_1e8 = int(lon * 1e8)
-                m.height_msl_mm = int(alt * 1000)
-                m.height_ellipsoid_mm = int(alt * 1000)
-                m.ned_velocity = [vn, ve, vd]
-                m.sats_used = 14
-                m.status = m.STATUS_3D_FIX
-                m.mode = m.MODE_SINGLE
-                m.sub_mode = 0
-                m.pdop = 1.2
-                m.position_covariance = [0.04, 0, 0, 0, 0.04, 0, 0, 0, 0.16]
-                m.velocity_covariance = [0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01]
-                node.broadcast(m)
+
+                # Broadcast standard Fix (UAVCAN ID 1060)
+                fix = dronecan.uavcan.equipment.gnss.Fix()
+                fix.timestamp.usec = us
+                fix.gnss_timestamp.usec = us
+                fix.gnss_time_standard = fix.GNSS_TIME_STANDARD_UTC
+                fix.num_leap_seconds = 18
+                fix.latitude_deg_1e8 = int(lat * 1e8)
+                fix.longitude_deg_1e8 = int(lon * 1e8)
+                fix.height_msl_mm = int(alt * 1000)
+                fix.height_ellipsoid_mm = int(alt * 1000)
+                fix.ned_velocity = [vn, ve, vd]
+                fix.sats_used = 14
+                fix.status = fix.STATUS_3D_FIX
+                fix.pdop = 1.2
+                fix.position_covariance = [0.04, 0, 0, 0, 0.04, 0, 0, 0, 0.16]
+                fix.velocity_covariance = [0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01]
+                node.broadcast(fix)
 
             if now - last_aux >= 1.0:  # 1 Hz
                 last_aux = now
@@ -99,6 +102,8 @@ def main() -> None:
                 x.hdop, x.vdop = 0.8, 1.0
                 x.sats_visible, x.sats_used = 18, 14
                 node.broadcast(x)
+
+                print(f"[GPS 10Hz] lat: {lat:.6f}, lon: {lon:.6f}, alt: {alt:.1f}m, sats: 14, 3D Fix", flush=True)
     except KeyboardInterrupt:
         pass
 

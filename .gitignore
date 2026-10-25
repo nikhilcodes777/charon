@@ -8,3 +8,9 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Temporary / Vendor downloads
+USB-CAN-A.zip
+USB-CAN-A/
+listen_pixhawk.py
+
