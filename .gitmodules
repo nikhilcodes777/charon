@@ -1,9 +1,15 @@
 [submodule "src/libcanard"]
-	path = src/libcanard
+	path = src/vendor/libcanard
 	url = https://github.com/DroneCAN/libcanard
 [submodule "src/DSDL"]
-	path = src/DSDL
+	path = src/vendor/DSDL
 	url = https://github.com/DroneCAN/DSDL
 [submodule "src/dronecan_dsdlc"]
-	path = src/dronecan_dsdlc
+	path = src/vendor/dronecan_dsdlc
 	url = https://github.com/DroneCAN/dronecan_dsdlc
+[submodule "src/tomlplusplus"]
+	path = src/vendor/tomlplusplus
+	url = https://github.com/marzer/tomlplusplus.git
+[submodule "src/vendor/spdlog"]
+	path = src/vendor/spdlog
+	url = https://github.com/gabime/spdlog.git

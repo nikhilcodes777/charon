@@ -1,0 +1,35 @@
+# Charon Pseudo-GPS Configuration
+# This config covers the features implemented in the first C++ milestone:
+# mock trajectory generation + DroneCAN Fix/Auxiliary broadcast via SocketCAN.
+
+[general]
+log_level = "info"   # trace, debug, info, warn, error
+
+[datum]
+# WGS-84 reference origin: the point where local NED (0, 0, 0) is anchored.
+origin_latitude_deg  = 23.2886
+origin_longitude_deg = 77.2741
+origin_altitude_msl_m = 50.0
+
+[gnss_quality]
+satellites_used    = 14
+satellites_visible = 18
+pdop = 1.2
+hdop = 0.8
+vdop = 1.0
+position_covariance_h_m = 0.04   # horizontal variance (m^2), applied to N and E
+position_covariance_v_m = 0.16   # vertical variance   (m^2), applied to D
+velocity_covariance_mps = 0.01   # velocity variance   ((m/s)^2), applied to vN, vE, vD
+
+[input.mock]
+mode       = "circle"  # static | circle | eight | line
+speed_mps  = 2.0
+radius_m   = 20.0
+heading_deg = 0.0      # only used for "line" mode
+
+[outputs.dronecan]
+interface = "vcan0"   # socketcan interface name, e.g. vcan0 or can0
+node_id   = 100
+bitrate   = 1000000   # 1 Mbps
+fix_rate_hz = 10.0    # uavcan.equipment.gnss.Fix broadcast rate
+aux_rate_hz = 1.0     # uavcan.equipment.gnss.Auxiliary broadcast rate
